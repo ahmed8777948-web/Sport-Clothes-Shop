@@ -1,185 +1,106 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cart — Sport Clothes</title>
+@vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-
 <body class="d-flex flex-column min-vh-100">
-    <nav
-        class="navbar navbar-expand-sm navbar-dark bg-black">
-        <div class="container">
-            <a class="navbar-brand" href="#">Jewelry Shop</a>
-            <button
-                class="navbar-toggler d-lg-none"
-                type="button"
-                data-bs-toggle="collapse"
-                data-bs-target="#collapsibleNavId"
-                aria-controls="collapsibleNavId"
-                aria-expanded="false"
-                aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-            </button>
 
+<nav class="sp-nav navbar navbar-expand-md">
+  <div class="container">
+    <a class="sp-brand" href="{{ route('home') }}">SPORT <span>CLOTHES</span></a>
+    <button class="navbar-toggler border-0 ms-auto" type="button" data-bs-toggle="collapse" data-bs-target="#cartNav">
+      <span style="color:#fff;font-size:1.5rem;">&#9776;</span>
+    </button>
+    <div class="collapse navbar-collapse" id="cartNav">
+      <ul class="navbar-nav ms-auto align-items-center">
+        <li class="nav-item"><a class="nav-link" href="{{ route('home') }}">Home</a></li>
+        <li class="nav-item"><a class="nav-link active btn-cart ms-2" href="{{ route('cart.index') }}">&#128722; Cart</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
 
-            <div class="d-flex my-2 my-lg-0">
-                <ul class="navbar-nav me-auto mt-2 mt-lg-0">
-                    <li class="nav-item">
-                        <a class="nav-link active" href="{{ route('home') }}" aria-current="page">Home
-                            <span class="visually-hidden">(current)</span></a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{route('cart.index')}}">Cart</a>
-                    </li>
+<div class="container my-5 flex-grow-1">
+  <p class="section-label" style="text-align:left;">Your Order</p>
+  <h2 class="section-title" style="text-align:left;font-size:2rem;">Shopping Cart</h2>
+  <div class="section-line" style="margin:0.5rem 0 2rem;"></div>
 
-                </ul>
-            </div>
-
-        </div>
-    </nav>
-
-    <div class="container my-5">
-
-        <h3 class="mb-4">🛒 My Cart</h3>
-
-        <div class="row">
-
-            <div class="col-md-8">
-
-    @foreach($cartItems as $item)
-
-   
-    <div class="card mb-3 shadow-sm p-3">
-
-        <div class="d-flex justify-content-between align-items-center">
-
-            <div>
-                <h5>{{ $item->jewelry->name }}</h5>
-                <span class="text-muted">
-                    Price: {{ $item->jewelry->price }} EGP
-                </span>
-
-               
-                <div class="d-flex align-items-center gap-2 mt-2">
-
-                   
-                    <form action="{{ route('cart.decrease', $item->id) }}" method="POST">
-                        @csrf
-                        <button class="btn btn-sm btn-secondary">-</button>
-                    </form>
-
-                   
-                    <span>{{ $item->quantity }}</span>
-
-                    
-                    <form action="{{ route('cart.increase', $item->id) }}" method="POST">
-                        @csrf
-                        <button class="btn btn-sm btn-secondary">+</button>
-                    </form>
-
-                </div>
-            </div>
-
-           
-            <form action="{{ route('cart.destroy', $item->id) }}" method="POST">
-                @csrf
-                @method('DELETE')
-
-                <button class="btn btn-danger btn-sm">
-                    Delete
-                </button>
+  @if($cartItems->isEmpty())
+  <div style="text-align:center;padding:5rem 0;color:var(--muted);">
+    <div style="font-size:4rem;margin-bottom:1rem;">&#128722;</div>
+    <p style="font-family:'Rajdhani',sans-serif;letter-spacing:2px;font-size:1rem;">Your cart is empty</p>
+    <a href="{{ route('home') }}" class="btn-sp-primary mt-3" style="display:inline-flex;">Continue Shopping</a>
+  </div>
+  @else
+  <div class="row g-4">
+    <div class="col-lg-8">
+      @foreach($cartItems as $item)
+      <div class="cart-item">
+        <div>
+          <div class="cart-item-name">{{ $item->clothes->name }}</div>
+          <div class="cart-item-price">{{ $item->clothes->price }} EGP each</div>
+          <div class="qty-wrap">
+            <form action="{{ route('cart.decrease', $item->id) }}" method="POST">
+              @csrf <button class="qty-btn" type="submit">&#8722;</button>
             </form>
-
+            <span class="qty-num">{{ $item->quantity }}</span>
+            <form action="{{ route('cart.increase', $item->id) }}" method="POST">
+              @csrf <button class="qty-btn" type="submit">&#43;</button>
+            </form>
+          </div>
         </div>
-
+        <div style="text-align:right;">
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:1.3rem;color:var(--gold);letter-spacing:2px;">
+            {{ $item->clothes->price * $item->quantity }} EGP
+          </div>
+          <form action="{{ route('cart.destroy', $item->id) }}" method="POST" class="mt-2">
+            @csrf @method('DELETE')
+            <button type="submit" style="background:none;border:1px solid #333;color:#f66;border-radius:5px;padding:4px 12px;font-size:0.8rem;cursor:pointer;font-family:'Rajdhani',sans-serif;letter-spacing:1px;">
+              Remove
+            </button>
+          </form>
+        </div>
+      </div>
+      @endforeach
     </div>
 
-    @endforeach
-
+    <div class="col-lg-4">
+      @php
+        $subtotal = 0; $totalQty = 0;
+        foreach($cartItems as $item) {
+          $subtotal += $item->clothes->price * $item->quantity;
+          $totalQty += $item->quantity;
+        }
+      @endphp
+      <div class="cart-summary">
+        <div class="cart-summary-title">Order Summary</div>
+        <div class="summary-row"><span>Items ({{ $totalQty }})</span><span>{{ $subtotal }} EGP</span></div>
+        <div class="summary-row"><span>Shipping</span><span style="color:#5dde8a;">Free</span></div>
+        <div class="summary-total">
+          <span>Total</span><span>{{ $subtotal }} EGP</span>
+        </div>
+        <form action="{{ route('checkout') }}" method="POST" class="mt-3">
+          @csrf
+          <input name="name" class="sp-input mb-2" placeholder="Full Name">
+          <input name="phone" class="sp-input mb-2" placeholder="Phone Number">
+          <textarea name="address" class="sp-input mb-3" placeholder="Delivery Address" rows="2" style="resize:none;"></textarea>
+          <button type="submit" class="btn-sp-gold w-100" style="justify-content:center;padding:0.8rem;font-size:1rem;">
+            Checkout &#8594;
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+  @endif
 </div>
-            
-            <div class="col-md-4">
 
-                <div class="card shadow-sm p-3">
-
-                    <h5 class="mb-3">Order Summary</h5>
-
-                    <div class="d-flex justify-content-between mb-2">
-                        <span>Subtotal</span>
-                        @php
-                        $subtotal = 0;
-                        @endphp
-
-                        @foreach($cartItems as $item)
-                        @php
-                        $subtotal += $item->jewelry->price * $item->quantity;
-                        @endphp
-                        @endforeach
-
-                        <span id="subtotal">{{ $subtotal }} EGP</span>
-
-                    </div>
-                    <div class="d-flex justify-content-between mb-2">
-                        <span>Total Quantity</span>
-                        @php
-                        $totalQty = 0;
-                        @endphp
-
-                        @foreach($cartItems as $item)
-                        @php
-                        $totalQty += $item->quantity;
-                        @endphp
-                        @endforeach
-
-                        <span id="totalQty">{{ $totalQty }}</span>
-                    </div>
-
-                    <div class="d-flex justify-content-between mb-2">
-                        <span>Total Cost</span>
-                        <span id="totalCost">{{ $subtotal }} EGP</span>
-                    </div>
-
-
-                    <div class="d-flex justify-content-between mb-3">
-                        <span>Shipping</span>
-                        <span>Free</span>
-                    </div>
-
-                    <hr>
-
-
-
-
-                    <form action="{{ route('checkout') }}" method="POST">
-                        @csrf
-
-                        <input name="name" class="form-control mb-2" placeholder="Name">
-                        <input name="phone" class="form-control mb-2" placeholder="Phone">
-                        <textarea name="address" class="form-control mb-2" placeholder="Address"></textarea>
-
-                        <button type="submit" class="btn btn-success w-100">
-                            Checkout
-                        </button>
-                    </form>
-
-                </div>
-
-
-            </div>
-        </div>
-
-    </div>
-
-
-
-    <footer class="mt-auto text-center p-3 bg-black text-white">Jewelry Shop 2026 @All rights reserved </footer>
-
-    <script src="{{ asset('js/app.js') }}"></script>
-   
-
+<footer class="sp-footer mt-auto">
+  <div class="sp-footer-brand">SPORT <span>CLOTHES</span></div>
+  <p>Official Licensed Club Sportswear &nbsp;&middot;&nbsp; 2026 &nbsp;&middot;&nbsp; All Rights Reserved</p>
+</footer>
 </body>
-
 </html>
+

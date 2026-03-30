@@ -4,7 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-class jewelry extends Model
+class clothes extends Model
 {
     protected $fillable = ['category_id', 'name', 'description', 'price', 'image'];
     public function category() {

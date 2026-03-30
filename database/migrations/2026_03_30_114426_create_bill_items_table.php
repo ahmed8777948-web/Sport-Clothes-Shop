@@ -11,14 +11,13 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('jewelries', function (Blueprint $table) {
+        Schema::create('bill_items', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('category_id')->constrained()
-                ->onDelete('cascade');
-            $table->string('name');
-            $table->text('description');
+            $table->foreignId('bill_id')->constrained()->onDelete('cascade');
+            $table->foreignId('clothes_id')->constrained()->onDelete('cascade');
+
+            $table->integer('quantity');
             $table->double('price');
-            $table->string('image')->nullable();
             $table->timestamps();
         });
     }
@@ -28,6 +27,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('jewelries');
+        Schema::dropIfExists('bill_items');
     }
 };

@@ -1,17 +1,19 @@
 @extends('layouts.admin-layout')
 @section('title', 'Add Category')
 @section('content')
-<h2>Add Category</h2>
-<form method="POST" action="{{route('categories.store') }}">
+<div class="sp-form-card">
+  <form method="POST" action="{{ route('categories.store') }}">
     @csrf
-    <div class="mb-3">
-        @error('name')
-        <div class="alert alert-danger m-3">{{ $message }}</div>
-        @enderror
-        <label>Name</label>
-        <input type="text" name="name"
-            class="form-control @error('title') is-invalid @enderror">
+    <div class="mb-4">
+      <label class="sp-label">Category Name</label>
+      @error('name')<div class="alert-sp-danger mb-2" style="padding:0.5rem 0.8rem;font-size:0.82rem;">{{ $message }}</div>@enderror
+      <input type="text" name="name" class="sp-input" placeholder="e.g. Jerseys, Shorts...">
     </div>
-    <button class="btn btn-success" type="submit"> Save </button>
-</form>
+    <div class="d-flex gap-2">
+      <button type="submit" class="btn-sp-primary px-4">Save</button>
+      <a href="{{ route('categories.index') }}" class="btn-sp-outline px-4">Cancel</a>
+    </div>
+  </form>
+</div>
 @endsection
+

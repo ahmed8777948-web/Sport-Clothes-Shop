@@ -1,15 +1,14 @@
 <?php
 
 namespace App\Http\Controllers;
-use App\Models\Jewelry;
-
+use App\Models\clothes;
 use Illuminate\Http\Request;
 
 class HomeController extends Controller
 {
    public function index() { 
-    $jewelries = Jewelry::all(); 
-    return view('Home.home', compact('jewelries'));
+    $clothes = clothes::all(); 
+    return view('Home.home', compact('clothes'));
 
    
 }

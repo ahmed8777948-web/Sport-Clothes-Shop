@@ -2,20 +2,20 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\jewelry;
+use App\Models\clothes;
 use App\Models\category;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
-class JewelryController extends Controller
+class ClothesController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
     public function index()
     {
-        $jewelries = Jewelry::all();
-        return view('jewelries.index', compact('jewelries'));
+        $clothes = clothes::all();
+        return view('clothes.index', compact('clothes'));
     }
 
     /**
@@ -24,7 +24,7 @@ class JewelryController extends Controller
     public function create()
     {
         $categories = category::all();
-        return view('jewelries.create', compact('categories'));
+        return view('clothes.create', compact('categories'));
     }
 
     /**
@@ -40,8 +40,8 @@ class JewelryController extends Controller
             'category_id' => 'required|exists:categories,id',
             'image' => 'image|mimes:jpg,png,jpeg|max:2048',
         ]);
-        $image = $request->file('image')?->store('jewelries', 'public');
-        Jewelry::create([
+        $image = $request->file('image')?->store('clothes', 'public');
+        clothes::create([
 
             'name' => $request->name,
             'description' => $request->description,
@@ -49,31 +49,28 @@ class JewelryController extends Controller
             'category_id' => $request->category_id,
             'image' => $image,
         ]);
-        session()->flash('success', 'Jewelry created successfully.');
-        return redirect()->route('jewelries.index');
+        session()->flash('success', 'Clothes created successfully.');
+        return redirect()->route('clothes.index');
     }
 
     /**
      * Display the specified resource.
      */
-    public function show(jewelry $jewelry)
-    {
-        //
-    }
+    
 
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(jewelry $jewelry)
+    public function edit(clothes $clothes)
     {
         $categories = category::all();
-        return view('jewelries.edit', compact('jewelry', 'categories'));
+        return view('clothes.edit', compact('clothes', 'categories'));
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, jewelry $jewelry)
+    public function update(Request $request, clothes $clothes)
     {
         $request->validate([
             'name' => 'required',
@@ -84,30 +81,30 @@ class JewelryController extends Controller
         ]);
 
         if ($request->hasFile('image')) {
-            Storage::disk('public')->delete($jewelry->image);
-            $image = $request->file('image')->store('jewelries', 'public');
+            Storage::disk('public')->delete($clothes->image);
+            $image = $request->file('image')->store('clothes', 'public');
         }
 
-        $jewelry->update([
+        $clothes->update([
             'name' => $request->name,
             'description' => $request->description,
             'price' => $request->price,
             'category_id' => $request->category_id,
-            'image' => $image ?? $jewelry->image,
+            'image' => $image ?? $clothes->image,
         ]);
 
-        session()->flash('success', 'Jewelry updated successfully.');
-        return redirect()->route('jewelries.index');
+        session()->flash('success', 'Clothes updated successfully.');
+        return redirect()->route('clothes.index');
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(jewelry $jewelry)
+    public function destroy(clothes $clothes)
     {
-        Storage::disk('public')->delete($jewelry->image);
-        $jewelry->delete();
-        session()->flash('success', 'Jewelry deleted successfully.');
-        return redirect()->route('jewelries.index');
+        Storage::disk('public')->delete($clothes->image);
+        $clothes->delete();
+        session()->flash('success', 'Clothes deleted successfully.');
+        return redirect()->route('clothes.index');
     }
 }

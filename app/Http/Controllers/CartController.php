@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\cart;
-use App\Models\jewelry;
+use App\Models\clothes;
 use Illuminate\Http\Request;
 
 
@@ -35,14 +35,14 @@ class CartController extends Controller
     }
     public function addToCart($id)
     {
-        $cartItem = Cart::where('jewelry_id', $id)->first();
+        $cartItem = Cart::where('clothes_id', $id)->first();
 
         if ($cartItem) {
             $cartItem->quantity += 1;
             $cartItem->save();
         } else {
             Cart::create([
-                'jewelry_id' => $id,
+                'clothes_id' => $id,
                 'quantity' => 1
             ]);
         }
@@ -59,7 +59,7 @@ class CartController extends Controller
 
 
 
-        $cartItems = Cart::with('jewelry')->get();
+        $cartItems = Cart::with('clothes')->get();
         return view('cart.index', compact('cartItems'));
     }
 

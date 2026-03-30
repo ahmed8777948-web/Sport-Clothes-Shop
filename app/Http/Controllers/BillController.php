@@ -19,7 +19,7 @@ class BillController extends Controller
             'address' => 'required',
         ]);
 
-        $cartItems = Cart::with('jewelry')->get();
+        $cartItems = Cart::with('clothes')->get();
 
         if ($cartItems->isEmpty()) {
             return redirect()->back()->with('error', 'Cart is empty!');
@@ -28,7 +28,7 @@ class BillController extends Controller
         $total = 0;
 
         foreach ($cartItems as $item) {
-            $total += $item->jewelry->price * $item->quantity;
+            $total += $item->clothes->price * $item->quantity;
         }
 
         $bill = bill::create([
@@ -41,9 +41,9 @@ class BillController extends Controller
         foreach ($cartItems as $item) {
             bill_items::create([
                 'bill_id' => $bill->id,
-                'jewelry_id' => $item->jewelry_id,
+                'clothes_id' => $item->clothes_id,
                 'quantity' => $item->quantity,
-                'price' => $item->jewelry->price,
+                'price' => $item->clothes->price,
             ]);
         }
 
